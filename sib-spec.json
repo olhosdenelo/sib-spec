@@ -1,0 +1,456 @@
+{
+  "spec_version": "2.0.0",
+  "status": "estavel",
+  "updated_at": "2026-12-07",
+  "system": "SIB (sib.inas.gov.mz)",
+  "api_base": "https://sib.inas.gov.mz/api",
+  "auth": {
+    "login_route": "POST /auth/login/2fa",
+    "token_ttl_seconds": 2400,
+    "profile_detection": {
+      "response_paths": [
+        "user.role",
+        "user.profile",
+        "user.roles",
+        "role",
+        "profile",
+        "roles"
+      ],
+      "jwt_claim_keys": [
+        "role",
+        "roles",
+        "profile",
+        "permissions"
+      ],
+      "role_aliases": {
+        "PAYMENT_AUDITOR": "auditor",
+        "AUDITOR": "auditor",
+        "LEITURA": "auditor",
+        "READONLY": "auditor",
+        "PAYMENT_OPERATOR": "operator",
+        "OPERATOR": "operator",
+        "OPERADOR": "operator",
+        "PAYMENT_SUPERVISOR": "supervisor",
+        "SUPERVISOR": "supervisor",
+        "APPROVER": "supervisor",
+        "CHEFE": "supervisor"
+      }
+    }
+  },
+  "profiles": {
+    "auditor": {
+      "label": "Leitura / Auditoria (PAYMENT_AUDITOR)",
+      "can_write": false,
+      "agent_allowed": true,
+      "requires_isolated_session": true,
+      "allowed_routes": [
+        "POST /auth/login/2fa",
+        "GET /projects",
+        "GET /teams",
+        "GET /forms",
+        "GET /instances",
+        "GET /instances/list_by_village",
+        "GET /instances/export",
+        "GET /payment_maps",
+        "GET /payment_cycles",
+        "GET /payment_cycles/{id}",
+        "GET /payment_maps/show/{mapa}",
+        "GET /payment_maps/show_item/{linha}",
+        "GET /payment_maps/show_payments/{af}",
+        "POST /payment_maps/export_by_provider",
+        "POST /payment_cycles/{id}/export/fund_request_report",
+        "GET /payment_maps/export/payment_map_report",
+        "GET /payment_cycles/{id}/export/payment_map_report",
+        "POST /payment_cycles/{id}/export/payment_map_report"
+      ]
+    },
+    "operator": {
+      "label": "Operador de Pagamentos (PAYMENT_OPERATOR)",
+      "can_write": true,
+      "agent_allowed": true,
+      "requires_isolated_session": true,
+      "allowed_routes": [
+        "POST /auth/login/2fa",
+        "GET /projects",
+        "GET /teams",
+        "GET /forms",
+        "GET /instances",
+        "GET /instances/list_by_village",
+        "GET /instances/export",
+        "GET /payment_maps",
+        "GET /payment_cycles",
+        "GET /payment_cycles/{id}",
+        "GET /payment_maps/show/{mapa}",
+        "GET /payment_maps/show_item/{linha}",
+        "GET /payment_maps/show_payments/{af}",
+        "POST /payment_maps/export_by_provider",
+        "POST /payment_cycles/{id}/export/fund_request_report",
+        "GET /payment_maps/export/payment_map_report",
+        "GET /payment_cycles/{id}/export/payment_map_report",
+        "POST /payment_cycles/{id}/export/payment_map_report",
+        "POST /payment_cycles",
+        "POST /payment_cycles/{id}/payment_maps/import",
+        "POST /payment_cycles/{id}/reconcile_payment_maps",
+        "DELETE /payment_maps/delete_item/{linha}",
+        "DELETE /payment_maps/{mapa}"
+      ]
+    },
+    "supervisor": {
+      "label": "Supervisor de Pagamentos (PAYMENT_SUPERVISOR)",
+      "can_write": true,
+      "agent_allowed": true,
+      "requires_isolated_session": true,
+      "requires_explicit_confirmation": true,
+      "allowed_routes": [
+        "POST /auth/login/2fa",
+        "GET /projects",
+        "GET /teams",
+        "GET /payment_maps",
+        "GET /payment_cycles",
+        "GET /payment_cycles/{id}",
+        "GET /payment_maps/show/{mapa}",
+        "GET /payment_maps/show_item/{linha}",
+        "GET /payment_maps/show_payments/{af}",
+        "PATCH /payment_cycles/{id}/approve",
+        "PATCH /payment_cycles/{id}/reject",
+        "PATCH /payment_cycles/{id}/close",
+        "PATCH /payment_cycles/{id}/open"
+      ]
+    }
+  },
+  "never_by_agent": {
+    "forbidden_route_fragments": [
+      "/process_payment",
+      "/mass_update",
+      "/retry",
+      "/update_json"
+    ],
+    "rules": [
+      "ONE_PROCESS_ONE_PROFILE",
+      "NO_ACCOUNT_SWITCH_AFTER_REFUSAL",
+      "VERIFY_PROFILE_ON_LOGIN",
+      "NO_PRODUCTION_EXPERIMENTS",
+      "NO_PROOF_FILE_MUTATION",
+      "NO_BLIND_WRITE_RETRY_AFTER_NETWORK_DROP",
+      "WRITE_JOURNAL_IN_PERSISTENT_DIR_ONLY"
+    ]
+  },
+  "routes": {
+    "POST /auth/login/2fa": { "kind": "auth", "requires_confirmation": false, "expected_format": "json" },
+    "GET /projects": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "GET /teams": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "GET /forms": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "GET /instances": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "GET /instances/list_by_village": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "GET /instances/export": { "kind": "read", "requires_confirmation": false, "expected_format": "any" },
+    "GET /payment_cycles": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "GET /payment_cycles/{id}": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "GET /payment_maps": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "GET /payment_maps/show/{mapa}": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "GET /payment_maps/show_item/{linha}": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "GET /payment_maps/show_payments/{af}": { "kind": "read", "requires_confirmation": false, "expected_format": "json" },
+    "POST /payment_maps/export_by_provider": { "kind": "read", "requires_confirmation": false, "expected_format": "xls_ole2" },
+    "POST /payment_cycles/{id}/export/fund_request_report": {
+      "kind": "read",
+      "requires_confirmation": false,
+      "expected_format": "pdf",
+      "lesson": "L-001",
+      "required_json_keys": ["region", "payment_provider", "payment_map_codes"]
+    },
+    "GET /payment_maps/export/payment_map_report": { "kind": "read", "requires_confirmation": false, "expected_format": "pdf" },
+    "GET /payment_cycles/{id}/export/payment_map_report": { "kind": "read", "requires_confirmation": false, "expected_format": "pdf" },
+    "POST /payment_cycles/{id}/export/payment_map_report": { "kind": "read", "requires_confirmation": false, "expected_format": "pdf" },
+    "POST /payment_cycles": {
+      "kind": "write",
+      "requires_confirmation": true,
+      "allowed_cycle_states": ["INEXISTENTE", "SEM_CICLO"],
+      "domain_rules": ["R3", "R4"]
+    },
+    "POST /payment_cycles/{id}/payment_maps/import": {
+      "kind": "write",
+      "requires_confirmation": true,
+      "allowed_cycle_states": ["APROVADO", "ABERTO"],
+      "domain_rules": ["R0", "R2", "C0", "L-005"]
+    },
+    "POST /payment_cycles/{id}/reconcile_payment_maps": {
+      "kind": "write",
+      "requires_confirmation": true,
+      "allowed_cycle_states": ["PAGO_MPA", "APROVADO", "ABERTO"]
+    },
+    "DELETE /payment_maps/delete_item/{linha}": {
+      "kind": "write",
+      "requires_confirmation": true,
+      "allowed_cycle_states": ["CRIADO", "APROVADO", "ABERTO"],
+      "lesson": "L-003"
+    },
+    "DELETE /payment_maps/{mapa}": {
+      "kind": "write",
+      "requires_confirmation": true,
+      "allowed_cycle_states": ["CRIADO", "APROVADO", "ABERTO"],
+      "lesson": "L-003"
+    },
+    "PATCH /payment_cycles/{id}/approve": {
+      "kind": "write",
+      "requires_confirmation": true,
+      "allowed_cycle_states": ["CRIADO"]
+    },
+    "PATCH /payment_cycles/{id}/reject": {
+      "kind": "write",
+      "requires_confirmation": true,
+      "allowed_cycle_states": ["CRIADO"]
+    },
+    "PATCH /payment_cycles/{id}/close": {
+      "kind": "write",
+      "requires_confirmation": true,
+      "allowed_cycle_states": ["APROVADO", "ABERTO", "RECONCILIADO"]
+    },
+    "PATCH /payment_cycles/{id}/open": {
+      "kind": "write",
+      "requires_confirmation": true,
+      "allowed_cycle_states": ["PARCIALMENTE_FECHADO", "FECHADO"]
+    }
+  },
+  "operations": {
+    "consultar_beneficiarios": {
+      "kind": "read",
+      "allowed_profiles": ["auditor", "operator"],
+      "requires_confirmation": false,
+      "journal_required": false,
+      "routes": ["GET /projects", "GET /teams", "GET /forms", "GET /instances", "GET /instances/list_by_village"]
+    },
+    "auditar_ciclos_e_historicos": {
+      "kind": "read",
+      "allowed_profiles": ["auditor", "operator", "supervisor"],
+      "requires_confirmation": false,
+      "journal_required": false,
+      "routes": ["GET /payment_cycles", "GET /payment_cycles/{id}", "GET /payment_maps/show/{mapa}", "GET /payment_maps/show_item/{linha}", "GET /payment_maps/show_payments/{af}"]
+    },
+    "exportar_documentos": {
+      "kind": "read",
+      "allowed_profiles": ["auditor", "operator"],
+      "requires_confirmation": false,
+      "journal_required": false,
+      "routes": ["POST /payment_maps/export_by_provider", "POST /payment_cycles/{id}/export/fund_request_report", "GET /payment_cycles/{id}/export/payment_map_report"],
+      "post_checks": ["verify_magic_bytes"]
+    },
+    "criar_ciclo": {
+      "kind": "write",
+      "allowed_profiles": ["operator"],
+      "requires_confirmation": true,
+      "journal_required": true,
+      "routes": ["GET /payment_cycles", "POST /payment_cycles", "GET /payment_cycles/{id}"],
+      "domain_rules": ["R3", "R4"],
+      "post_checks": ["read_cycle_after_write"]
+    },
+    "importar_mapa": {
+      "kind": "write",
+      "allowed_profiles": ["operator"],
+      "requires_confirmation": true,
+      "journal_required": true,
+      "routes": ["GET /payment_cycles/{id}", "POST /payment_cycles/{id}/payment_maps/import", "GET /payment_maps/show/{mapa}"],
+      "domain_rules": ["R0", "R2", "C0", "L-005"],
+      "pre_checks": ["check_import_file", "read_cycle_before_write"],
+      "post_checks": ["archive_before_and_verify_rows"]
+    },
+    "remover_linhas": {
+      "kind": "write",
+      "allowed_profiles": ["operator"],
+      "requires_confirmation": true,
+      "journal_required": true,
+      "routes": ["GET /payment_cycles/{id}", "GET /payment_maps/show_item/{linha}", "DELETE /payment_maps/delete_item/{linha}"],
+      "domain_rules": ["L-003"],
+      "pre_checks": ["check_delete_preconditions"],
+      "post_checks": ["verify_item_deleted"]
+    },
+    "substituir_mapas_ciclo": {
+      "kind": "write",
+      "allowed_profiles": ["operator"],
+      "requires_confirmation": true,
+      "journal_required": true,
+      "routes": ["GET /payment_cycles/{id}", "GET /payment_maps/show/{mapa}", "DELETE /payment_maps/{mapa}", "POST /payment_cycles/{id}/payment_maps/import"],
+      "domain_rules": ["L-003", "L-005"],
+      "pre_checks": ["archive_snapshot", "check_delete_preconditions", "check_import_file"],
+      "post_checks": ["verify_cycle_totals"]
+    },
+    "reconciliar_mapa": {
+      "kind": "write",
+      "allowed_profiles": ["operator"],
+      "requires_confirmation": true,
+      "journal_required": true,
+      "routes": ["GET /payment_cycles/{id}", "GET /payment_maps/show/{mapa}", "POST /payment_cycles/{id}/reconcile_payment_maps"],
+      "pre_checks": ["check_proof_unmodified", "check_single_row_xlsx"],
+      "post_checks": ["verify_reconciled_counts"]
+    },
+    "aprovar_ciclo": {
+      "kind": "write",
+      "allowed_profiles": ["supervisor"],
+      "requires_confirmation": true,
+      "journal_required": true,
+      "routes": ["GET /payment_cycles/{id}", "PATCH /payment_cycles/{id}/approve"],
+      "post_checks": ["read_cycle_after_write"]
+    },
+    "reprovar_ciclo": {
+      "kind": "write",
+      "allowed_profiles": ["supervisor"],
+      "requires_confirmation": true,
+      "journal_required": true,
+      "routes": ["GET /payment_cycles/{id}", "PATCH /payment_cycles/{id}/reject"],
+      "post_checks": ["read_cycle_after_write"]
+    },
+    "fechar_ciclo": {
+      "kind": "write",
+      "allowed_profiles": ["supervisor"],
+      "requires_confirmation": true,
+      "journal_required": true,
+      "routes": ["GET /payment_cycles/{id}", "PATCH /payment_cycles/{id}/close"],
+      "post_checks": ["read_cycle_after_write"]
+    },
+    "reabrir_ciclo": {
+      "kind": "write",
+      "allowed_profiles": ["supervisor"],
+      "requires_confirmation": true,
+      "journal_required": true,
+      "routes": ["GET /payment_cycles/{id}", "PATCH /payment_cycles/{id}/open"],
+      "post_checks": ["read_cycle_after_write"]
+    }
+  },
+  "domain_rules": {
+    "R0": {
+      "name": "Conta valida",
+      "origin": "SIB",
+      "description": "Beneficiario tem de ter conta valida no Registo de Contas antes de importar."
+    },
+    "R1": {
+      "name": "Conta unica no MPA",
+      "origin": "MPA",
+      "description": "A mesma conta nao pode estar ligada a dois codigos AF no MPA."
+    },
+    "R2": {
+      "name": "Uma so janela por ciclo",
+      "origin": "INAS",
+      "description": "Todos os beneficiarios num ciclo devem terminar no mesmo mes para nao deslocar o ciclo seguinte."
+    },
+    "R3": {
+      "name": "Comeca a seguir ao ultimo periodo",
+      "origin": "SIB",
+      "description": "Um ciclo novo da equipa tem de comecar no mes seguinte ao ultimo periodo anterior."
+    },
+    "R4": {
+      "name": "Nada de ciclo novo com outro por reconciliar",
+      "origin": "SIB",
+      "description": "A equipa nao pode abrir ciclo novo enquanto tiver ciclo em CRIADO ou APROVADO por reconciliar."
+    },
+    "C0": {
+      "name": "Ciclo aberto a mapas",
+      "origin": "SIB",
+      "description": "Um ciclo so aceita importacao de mapas se estiver APROVADO ou ABERTO."
+    }
+  },
+  "cycle_state_machine": {
+    "states": [
+      "INEXISTENTE",
+      "SEM_CICLO",
+      "CRIADO",
+      "APROVADO",
+      "REPROVADO",
+      "ABERTO",
+      "IMPORTADO",
+      "ENVIADO_MPA",
+      "PAGO_MPA",
+      "PARCIALMENTE_FECHADO",
+      "RECONCILIADO",
+      "FECHADO",
+      "PARADO"
+    ],
+    "transitions": {
+      "INEXISTENTE": ["CRIADO", "PARADO"],
+      "SEM_CICLO": ["CRIADO", "PARADO"],
+      "CRIADO": ["APROVADO", "REPROVADO", "PARADO"],
+      "APROVADO": ["IMPORTADO", "ABERTO", "RECONCILIADO", "FECHADO", "PARADO"],
+      "ABERTO": ["IMPORTADO", "RECONCILIADO", "FECHADO", "PARADO"],
+      "IMPORTADO": ["APROVADO", "ENVIADO_MPA", "PARADO"],
+      "ENVIADO_MPA": ["PAGO_MPA", "PARADO"],
+      "PAGO_MPA": ["RECONCILIADO", "PARADO"],
+      "PARCIALMENTE_FECHADO": ["ABERTO", "FECHADO", "PARADO"],
+      "RECONCILIADO": ["FECHADO", "PARADO"],
+      "FECHADO": ["ABERTO", "PARADO"],
+      "PARADO": ["INEXISTENTE", "SEM_CICLO", "CRIADO", "APROVADO", "ABERTO", "IMPORTADO", "PAGO_MPA"]
+    }
+  },
+  "beneficiary_state_machine": {
+    "states": [
+      "INEXISTENTE",
+      "REGISTADO",
+      "CONTA_VALIDA",
+      "EM_CICLO",
+      "NAO_PAGO",
+      "PAGO_MPA",
+      "RECONCILIADO",
+      "COMPLETO_24"
+    ],
+    "lateral_states": [
+      "SEM_CONTA_VALIDA",
+      "NUMERO_REPETIDO",
+      "VALOR_A_REVER"
+    ],
+    "transitions": {
+      "REGISTAR": { "from": ["INEXISTENTE"], "to": "REGISTADO" },
+      "VALIDAR_CONTA": { "from": ["REGISTADO", "SEM_CONTA_VALIDA"], "to": "CONTA_VALIDA" },
+      "INVALIDAR_CONTA": { "from": ["REGISTADO", "CONTA_VALIDA"], "to": "SEM_CONTA_VALIDA" },
+      "IMPORTAR_NO_CICLO": { "from": ["REGISTADO", "CONTA_VALIDA", "SEM_CONTA_VALIDA", "RECONCILIADO"], "to": "EM_CICLO", "rules": ["R0", "C0", "R2"] },
+      "ENVIAR_AO_MPA": { "from": ["EM_CICLO"], "to": "EM_CICLO", "rules": ["R1"], "on_fail": "NUMERO_REPETIDO" },
+      "MPA_NAO_PAGOU": { "from": ["EM_CICLO", "NAO_PAGO"], "to": "NAO_PAGO" },
+      "MPA_PAGOU": { "from": ["EM_CICLO", "NAO_PAGO"], "to": "PAGO_MPA" },
+      "RECONCILIAR": { "from": ["PAGO_MPA"], "to": ["RECONCILIADO", "COMPLETO_24"] },
+      "MARCAR_VALOR_A_REVER": { "from": ["EM_CICLO"], "to": "VALOR_A_REVER" },
+      "REMOVER_DO_MAPA": { "from": ["EM_CICLO", "NUMERO_REPETIDO"], "to": ["CONTA_VALIDA", "NUMERO_REPETIDO"] }
+    }
+  },
+  "schemas": {
+    "import_file": {
+      "single_month_profile_per_file": true,
+      "max_month_text_length": 193,
+      "lesson": "L-005"
+    },
+    "delete_preconditions": {
+      "forbidden_non_empty_fields": [
+        "payment_state",
+        "receipt",
+        "paid_at",
+        "queued_at",
+        "processing_at",
+        "failed_at"
+      ],
+      "lesson": "L-003"
+    },
+    "reconcile_file": {
+      "single_row_requires_xlsx": true,
+      "forbid_proof_mutation": true
+    },
+    "magic_bytes": {
+      "pdf_hex": "25504446",
+      "xls_ole2_hex": "d0cf11e0"
+    }
+  },
+  "journal": {
+    "required_for_writes": true,
+    "forbidden_path_parts": ["tmp", "temp", ".tmp"],
+    "states": ["iniciado", "confirmado", "falhou"],
+    "stop_if_existing_state": "iniciado",
+    "lesson": "L-002,L-004"
+  },
+  "rate_limit": {
+    "max_requests_per_minute": 300,
+    "safe_requests_per_minute": 240,
+    "retry_on_429_base_seconds": 2.0,
+    "max_read_retries": 3
+  },
+  "stop_conditions": {
+    "write_stop_http_codes": [400, 401, 403, 404, 405, 422, 500, 502, 503, 504],
+    "read_stop_http_codes": [401, 403, 405],
+    "read_retry_http_codes": [429, 500, 502, 503, 504],
+    "max_read_retries": 3,
+    "stop_on_network_drop_after_write": true,
+    "stop_on_contract_drift": true
+  }
+}
