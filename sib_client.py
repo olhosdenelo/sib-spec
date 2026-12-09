@@ -135,7 +135,7 @@ class SibClient:
             raise SibGateError(bind)
         self.profile = profile
         self.profile_source: str = "unauthenticated"
-        self.api_base = (api_base or self.gate.spec.get("api_base") or "https://sib.inas.gov.mz/api").rstrip("/")
+        self.api_base = (api_base or self.gate.spec.get("api_base") or "https://api.inas.gov.mz/api/v1").rstrip("/")
         self.transport = transport
         self.sleep_fn = sleep_fn
         self.timeout = timeout

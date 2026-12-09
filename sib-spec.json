@@ -1,9 +1,9 @@
 {
   "spec_version": "2.0.0",
   "status": "estavel",
-  "updated_at": "2026-12-07",
+  "updated_at": "2026-12-09",
   "system": "SIB (sib.inas.gov.mz)",
-  "api_base": "https://sib.inas.gov.mz/api",
+  "api_base": "https://api.inas.gov.mz/api/v1",
   "auth": {
     "login_route": "POST /auth/login/2fa",
     "token_ttl_seconds": 2400,
